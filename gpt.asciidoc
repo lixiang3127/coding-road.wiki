@@ -1,0 +1,9 @@
+购买支付请求总数：
+
+increase(purchase_payment_requests_total[1m])
+购买支付失败数：
+
+increase(purchase_payment_errors_total[1m])
+购买支付请求的平均处理时间：
+
+rate(purchase_payment_duration_seconds_sum[1m]) / rate(purchase_payment_duration_seconds_count[1m])
