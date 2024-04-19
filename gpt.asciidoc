@@ -7,3 +7,97 @@ increase(purchase_payment_errors_total[1m])
 购买支付请求的平均处理时间：
 
 rate(purchase_payment_duration_seconds_sum[1m]) / rate(purchase_payment_duration_seconds_count[1m])
+
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Gauge;
+import io.micrometer.core.annotation.Timed;
+import org.springframework.stereotype.Component;
+
+import java.util.Random;
+
+@Component
+public class MetricsHandler {
+
+    private Random random = new Random();
+
+    @Counted(value = "demo_counter", description = "A simple counter demo")
+    public void incrementCounter() {
+        // This method will be invoked to increment the counter metric
+    }
+
+    @Timed(value = "demo_timer", description = "A simple timer demo")
+    public void processTimer(long startTime) {
+        // This method will be invoked to record the execution time of a process
+        long executionTime = System.currentTimeMillis() - startTime;
+        // Log or process the execution time as needed
+    }
+
+    @Gauge(value = "demo_gauge", description = "A simple gauge demo")
+    public double getGaugeValue() {
+        // This method will be invoked to get the value of a gauge metric
+        return random.nextDouble() * 100;
+    }
+
+    public void simulateException() {
+        // This method will be invoked to simulate an exception
+        throw new RuntimeException("Exception occurred");
+    }
+}
+在这个示例中，我们在 MetricsHandler 类中实现了四种不同类型的指标：
+
+incrementCounter() 方法用于增加一个计数器指标，每次调用时计数加一。
+processTimer(long startTime) 方法用于处理一个定时器指标，记录方法的执行时间。
+getGaugeValue() 方法用于获取一个仪表指标（Gauge）的值，这里我们模拟一个随机值。
+simulateException() 方法用于模拟一个异常，以触发异常计数器指标。
+接下来，我们可以在 DemoController 类中提供相应的测试接口，来触发这些指标的数据收集。我会在下一个消息中提供相关的代码。
+
+
+User
+好的，麻烦给我提供触发这些指标收集的相关代码
+ChatGPT
+以下是 DemoController 类中提供的测试接口，用于触发 MetricsHandler 中定义的四种不同类型的指标收集：
+
+java
+Copy code
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class DemoController {
+
+    @Autowired
+    private MetricsHandler metricsHandler;
+
+    @GetMapping("/demo/counter")
+    public String counter() {
+        metricsHandler.incrementCounter();
+        return "Counter endpoint called";
+    }
+
+    @GetMapping("/demo/timer")
+    public String timer() {
+        long startTime = System.currentTimeMillis();
+        // Perform some task
+        metricsHandler.processTimer(startTime);
+        return "Timer endpoint called";
+    }
+
+    @GetMapping("/demo/gauge")
+    public String gauge() {
+        double gaugeValue = metricsHandler.getGaugeValue();
+        return "Gauge value: " + gaugeValue;
+    }
+
+    @GetMapping("/demo/exception")
+    public String exception() {
+        try {
+            metricsHandler.simulateException();
+            return "Exception endpoint called";
+        } catch (Exception e) {
+            return "Exception occurred: " + e.getMessage();
+        }
+    }
+}
+在这个示例中，我们定义了四个测试接口 /demo/counter、/demo/timer、/demo/gauge 和 /demo/exception，分别用于测试计数器、定时器、仪表和异常指标。在每个接口的方法中，我们通过依赖注入的方式引入了 MetricsHandler，并调用相应的方法来触发指标的数据收集。
+
