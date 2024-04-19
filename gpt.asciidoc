@@ -146,3 +146,30 @@ private final MeterRegistry meterRegistry;
             counter.increment();
         }
     }
+
+@Autowired
+    private MetricsHandler metricsHandler;
+
+    @GetMapping("/demo/counter")
+    public String counter() {
+        metricsHandler.incrementCounter();
+        return "Counter endpoint called";
+    }
+
+    @GetMapping("/demo/timer")
+    public String timer() {
+        metricsHandler.processTimer();
+        return "Timer endpoint called";
+    }
+
+    @GetMapping("/demo/gauge")
+    public String gauge() {
+        metricsHandler.updateGauge();
+        return "Gauge endpoint called";
+    }
+
+    @GetMapping("/demo/exception")
+    public String exception() {
+        metricsHandler.simulateException();
+        return "Exception endpoint called";
+    }
