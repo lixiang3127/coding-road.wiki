@@ -173,3 +173,62 @@ private final MeterRegistry meterRegistry;
         metricsHandler.simulateException();
         return "Exception endpoint called";
     }
+
+
+指标介绍：
+查询计数器指标的累计值：
+promql
+Copy code
+demo_counter_total
+介绍：这条查询语句用于获取计数器指标 demo_counter 的累计值。计数器指标是一种递增的指标，它记录了某个事件发生的次数。通过查询该指标的累计值，我们可以了解事件发生的总次数。
+
+查询定时器指标的平均执行时间：
+promql
+Copy code
+rate(demo_timer_sum[1m]) / rate(demo_timer_count[1m])
+介绍：这条查询语句用于计算定时器指标 demo_timer 的平均执行时间。定时器指标记录了某个任务或方法的执行时间。通过计算定时器指标的总执行时间与总执行次数的比值，我们可以得到平均执行时间。
+
+查询仪表指标的当前值：
+promql
+Copy code
+demo_gauge
+介绍：这条查询语句用于获取仪表指标 demo_gauge 的当前值。仪表指标是一种可变的指标，它记录了某个数值的当前值。通过查询该指标的当前值，我们可以了解该数值的当前状态。
+
+查询异常计数器指标的发生次数：
+promql
+Copy code
+demo_exception_counter_total
+介绍：这条查询语句用于获取异常计数器指标 demo_exception_counter 的累计值。异常计数器指标用于记录发生异常的次数。通过查询该指标的累计值，我们可以了解异常的发生次数。
+
+以上是针对示例中的四种指标数据提供的几个常见的 Prometheus 查询语言示例，用于做指标的各种展示和分析。通过这些查询语句，我们可以对指标数据进行不同维度的分析和可视化，以便更好地了解应用程序的运行状况和性能表现。
+
+User
+我的要求可能比较高，是否能针对我们demo的指标，用RED方法进行promQl 的语句介绍。
+ChatGPT
+当然可以！RED 方法（Rate、Errors、Duration）是一种常用的监控方法，用于评估服务的健康状况。下面我将针对我们的示例中的四种指标数据，使用 RED 方法提供相应的 Prometheus 查询语言（PromQL）示例，并进行详细介绍：
+
+Rate（请求速率）：
+查询计数器指标的请求速率：
+
+promql
+Copy code
+rate(demo_counter_total[5m])
+介绍：这条查询语句计算了计数器指标 demo_counter 的请求速率，即单位时间内发生的请求次数。通过计算指定时间范围内的计数器指标的增量，然后除以时间间隔，得到每分钟的请求速率。
+
+Errors（错误率）：
+查询异常计数器指标的错误率：
+
+promql
+Copy code
+rate(demo_exception_counter_total[5m]) / rate(demo_counter_total[5m])
+介绍：这条查询语句计算了异常计数器指标 demo_exception_counter 的错误率，即单位时间内发生的异常次数与请求次数的比值。通过计算异常计数器指标和计数器指标在指定时间范围内的增量，并进行比值计算，得到错误率。
+
+Duration（持续时间）：
+查询定时器指标的平均执行时间：
+
+promql
+Copy code
+histogram_quantile(0.99, sum(rate(demo_timer_bucket[5m])) / rate(demo_timer_count[5m]))
+介绍：这条查询语句计算了定时器指标 demo_timer 的持续时间，即任务或方法的平均执行时间。通过计算定时器指标的直方图分位数，选择其中的 99% 分位数，以表示绝大多数执行时间的情况。这里使用了直方图分位数函数 histogram_quantile 来计算持续时间。
+
+通过以上三种查询语句，我们可以使用 RED 方法对服务的健康状况进行评估和监控。这些查询语句可以帮助我们了解服务的请求速率、错误率和平均执行时间，从而及时发现和解决潜在的问题，确保服务的稳定性和可靠性。
