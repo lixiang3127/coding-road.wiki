@@ -101,3 +101,48 @@ public class DemoController {
 }
 在这个示例中，我们定义了四个测试接口 /demo/counter、/demo/timer、/demo/gauge 和 /demo/exception，分别用于测试计数器、定时器、仪表和异常指标。在每个接口的方法中，我们通过依赖注入的方式引入了 MetricsHandler，并调用相应的方法来触发指标的数据收集。
 
+private final MeterRegistry meterRegistry;
+    private final Random random = new Random();
+
+    @Autowired
+    public MetricsHandler(MeterRegistry meterRegistry) {
+        this.meterRegistry = meterRegistry;
+    }
+
+    public void incrementCounter() {
+        Counter counter = Counter.builder("demo_counter")
+                .description("A simple counter demo")
+                .register(meterRegistry);
+        counter.increment();
+    }
+
+    public void processTimer() {
+        Timer timer = Timer.builder("demo_timer")
+                .description("A simple timer demo")
+                .register(meterRegistry);
+        timer.record(() -> {
+            // Simulate some task
+            try {
+                Thread.sleep(random.nextInt(1000));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    public void updateGauge() {
+        double gaugeValue = random.nextDouble() * 100;
+        meterRegistry.gauge("demo_gauge", gaugeValue);
+    }
+
+    public void simulateException() {
+        Counter counter = Counter.builder("demo_exception_counter")
+                .description("Exception counter demo")
+                .register(meterRegistry);
+        try {
+            // Simulate an exception
+            throw new RuntimeException("Exception occurred");
+        } catch (RuntimeException e) {
+            counter.increment();
+        }
+    }
